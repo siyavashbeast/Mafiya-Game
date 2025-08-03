@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>بازی مافیا</title>
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+  <h2>بازی مافیا</h2>
+  <input type="text" id="name" placeholder="نام شما">
+  <button onclick="joinGame()">ورود</button>
+
+  <div id="players"></div>
+  <input type="text" id="vote" placeholder="اسم کسی که می‌خوای رأی بدی">
+  <button onclick="vote()">رأی بده</button>
+
+  <script>
+    const socket = io();
+
+    socket.on('message', (data) => {
+      alert(data.data);
+    });
+
+    socket.on('update_players', (data) => {
+      document.getElementById('players').innerHTML = "بازیکن‌ها: " + data.join(', ');
+    });
+
+    socket.on('vote_result', (data) => {
+      alert(data);
+    });
+
+    function joinGame() {
+      const name = document.getElementById('name').value;
+      socket.emit('join', { name: name });
+    }
+
+    function vote() {
+      const target = document.getElementById('vote').value;
+      socket.emit('vote', { target: target });
+    }
+  </script>
+</body>
+</html>
